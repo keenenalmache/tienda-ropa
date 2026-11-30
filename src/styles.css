@@ -414,7 +414,6 @@ app-privacidad {
   border: 1px solid var(--linea);
   border-radius: 6px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(3px);
 }
 @media (max-width: 700px) {
   app-admin,
@@ -479,14 +478,7 @@ html[data-tema='claro'] app-inicio .franja strong {
 }
 
 @media (max-width: 800px) {
-  /* El desenfoque de los recuadros es costoso: en celular no hace falta */
-  app-admin,
-  app-catalogo,
-  app-detalle-producto,
-  app-contacto,
-  app-login {
-    backdrop-filter: none;
-  }
+  
   /* El fondo fijo provoca tirones al desplazar en celular */
   body {
     background-attachment: scroll;
@@ -496,29 +488,40 @@ html[data-tema='claro'] app-inicio .franja strong {
 /* ================= BOTONES: taller de ropa urbana ================= */
 
 /* --- Secundario: parche bordado (puntadas) --- */
+/* --- Secundario: borde limpio, sin puntadas --- */
 :where(button) {
-  border: 2px solid var(--tinta);
-  border-radius: 4px;
+  border: 1.5px solid var(--tinta);
+  border-radius: 8px;
   font-weight: 700;
   letter-spacing: 0.02em;
-  outline: 1.5px dashed currentColor;
-  outline-offset: -6px;
-}
-/* Los botones con diseño propio no llevan puntadas */
-:is(.corazon, .tema, .mini, .chip, .dato, .opcion, .categorias button, .pestanas button, .fila-mini button, .cerrar-aviso, .enlace-nombre):not(:focus-visible) {
-  outline: none;
 }
 .boton-linea {
-  border: 2px solid rgba(255, 255, 255, 0.75);
-  border-radius: 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  border-radius: 8px;
   font-weight: 700;
-  outline: 1.5px dashed rgba(255, 255, 255, 0.55);
-  outline-offset: -6px;
-}
-html[data-tema='claro'] app-inicio .portada .boton-linea {
-  outline-color: rgba(28, 19, 17, 0.5);
 }
 
+/* --- Familias nuevas (úsalas donde quieras variar) --- */
+/* Suave: fondo tenue, sin borde */
+:root button.b-suave {
+  border-color: transparent;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+:root button.b-suave:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 22%, transparent);
+}
+/* Texto: solo subrayado al pasar el mouse */
+:root button.b-texto {
+  border-color: transparent;
+  background: none;
+  padding-inline: 0.3rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: transparent;
+}
+:root button.b-texto:hover:not(:disabled) {
+  text-decoration-color: currentColor;
+}
 /* --- Principal: sticker troquelado --- */
 .boton,
 .primario,
@@ -654,4 +657,52 @@ a.tarjeta p.valoracion small { opacity: 0.7; }
 }
 :root :is(button.b-azul, button.b-turq, button.b-ambar, button.b-rojo):hover:not(:disabled) {
   color: #fff;
+}
+/* Evita el zoom por doble toque en botones y controles (inventario, carrito, etc.) */
+button, a, input, select, label, summary {
+  touch-action: manipulation;
+}
+
+/* ================= Colores por función ================= */
+:root {
+  --c-carro: #ff7a1a;
+  --c-carro-claro: #ffa94d;
+  --c-carro-oscuro: #e8590c;
+  --c-aviso: #ec3f8c;
+  --c-sel: #8b5cf6;
+}
+
+/* Botón de carrito en las tarjetas del catálogo (círculo fino) */
+a.tarjeta .btn-carro {
+  border-color: var(--c-carro) !important;
+  color: var(--c-carro) !important;
+}
+@media (hover: hover) {
+  a.tarjeta .btn-carro:hover {
+    background: var(--c-carro) !important;
+    color: #2b1200 !important;
+  }
+}
+
+/* Botón "Agregar al carrito" del detalle y del cuadro de selección */
+.btn-carrito,
+.cuadro .confirmar {
+  color: #2b1200 !important;
+  background: linear-gradient(var(--c-carro-claro), var(--c-carro) 60%, var(--c-carro-oscuro)) !important;
+  border: 1px solid #b84300 !important;
+}
+
+/* Contador del carrito en la barra */
+nav .contador {
+  color: #fff !important;
+  background: var(--c-aviso) !important;
+  border: 1px solid #fff;
+}
+
+/* Opciones elegidas: talla, color, entrega */
+.cuadro .op.sel,
+.opcion.elegida {
+  color: #fff !important;
+  background: var(--c-sel) !important;
+  border-color: var(--c-sel) !important;
 }

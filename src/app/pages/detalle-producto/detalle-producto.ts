@@ -8,6 +8,7 @@ import { Resenas, Resena } from '../../services/resenas';
 import { Auth } from '../../services/auth';
 import { Dialogos } from '../../services/dialogos';
 import { Carrito } from '../../services/carrito';
+import { colorCss as colorCssInteligente } from '../../utils/colores';
 // Con este stock o menos se avisa "quedan pocas unidades"
 const STOCK_POCO = 3;
 
@@ -24,6 +25,14 @@ export class DetalleProducto {
   favs = inject(Favoritos);
     carrito = inject(Carrito);
   avisoCarrito = signal<{ texto: string; tono: 'ok' | 'error' } | null>(null);
+  intento = signal(false);
+  sacudir = signal(false);
+    private temporizador?: ReturnType<typeof setTimeout>;
+  private avisar(texto: string, tono: 'ok' | 'error') {
+    this.avisoCarrito.set({ texto, tono });
+    clearTimeout(this.temporizador);
+    this.temporizador = setTimeout(() => this.avisoCarrito.set(null), 3500);
+  }
     private resSrv = inject(Resenas);
   auth = inject(Auth);
   private id = Number(this.ruta.snapshot.paramMap.get('id'));
@@ -278,10 +287,9 @@ export class DetalleProducto {
     this.colorElegido.update((actual) => (actual === c ? null : c));
   }
 
-  colorCss(nombre: string): string {
-    return this.mapaColores[nombre.trim().toLowerCase()] ?? '';
+    colorCss(nombre: string): string {
+    return colorCssInteligente(nombre);
   }
-
   precioFinal(p: Producto): number {
     return p.precioOferta ?? p.precio;
   }
@@ -291,20 +299,27 @@ export class DetalleProducto {
   dinero(n: number): string {
     return Number.isInteger(n) ? String(n) : n.toFixed(2);
   }
-  agregarAlCarrito(p: Producto) {
+    agregarAlCarrito(p: Producto) {
     const t = this.tallaElegida();
     const c = this.colorElegido();
     if (!p.variantes.length) {
-      this.avisoCarrito.set({ texto: 'Este producto se consulta por WhatsApp.', tono: 'error' });
+      this.avisar('Este producto se consulta por WhatsApp.', 'error');
       return;
     }
-    if (t === null || c === null) {
-      this.avisoCarrito.set({ texto: 'Elige talla y color primero.', tono: 'error' });
+        if (t === null || c === null) {
+      this.avisar('Elige talla y color primero.', 'error');
+      this.intento.set(true);
+      this.sacudir.set(false);
+      setTimeout(() => {
+        this.sacudir.set(true);
+        setTimeout(() => this.sacudir.set(false), 600);
+      }, 0);
+      document.getElementById('bloque-talla')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     const stock = this.stockDe(t, c);
     if (stock === 0) {
-      this.avisoCarrito.set({ texto: 'Sin stock en esta combinación.', tono: 'error' });
+      this.avisar('Sin stock en esta combinación.', 'error');
       return;
     }
     const r = this.carrito.agregar({
@@ -316,13 +331,9 @@ export class DetalleProducto {
       foto: p.imagen,
       stock,
     });
-    this.avisoCarrito.set(
-      r === 'ok'
-        ? { texto: 'Agregado al carrito ✓', tono: 'ok' }
-        : r === 'tope'
-          ? { texto: `Ya tienes el máximo disponible (${stock}) en el carrito.`, tono: 'error' }
-          : { texto: 'El carrito está lleno (30 artículos).', tono: 'error' },
-    );
+    if (r === 'ok') this.avisar('Agregado al carrito ✓', 'ok');
+    else if (r === 'tope') this.avisar(`Ya tienes el máximo disponible (${stock}) en el carrito.`, 'error');
+    else this.avisar('El carrito está lleno (30 artículos).', 'error');
   }
   // El mensaje de WhatsApp incluye la talla y el color elegidos
   enlaceWhatsapp(p: Producto): string {

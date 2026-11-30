@@ -51,8 +51,7 @@ export class App {
   cerrarMenu(e: Event) {
     if (!(e.target as HTMLElement).closest('.cuenta')) this.menuCuenta.set(false);
   }
-  barraVisible = computed(() => !/^\/(admin|login|recuperar|restablecer|producto)/.test(this.url()));
-    franjaAdmin = computed(() => this.esAdmin() && !/^\/(admin|login|recuperar|restablecer)/.test(this.url()));
+  barraVisible = computed(() => !/^\/(admin|login|recuperar|restablecer|producto|carrito)/.test(this.url()));    franjaAdmin = computed(() => this.esAdmin() && !/^\/(admin|login|recuperar|restablecer)/.test(this.url()));
   activa = computed(() => {
     const u = this.url();
     if (u === '/' || u === '') return 'inicio';

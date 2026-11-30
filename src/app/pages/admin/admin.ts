@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, effect, untracked } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Auth } from '../../services/auth';
@@ -22,7 +22,7 @@ import { InventarioAdmin } from './inventario-admin/inventario-admin';
 import { Generos } from '../../services/generos';
 
 
-type Vista = 'lista' | 'producto' | 'negocio' | 'categorias' | 'resenas' | 'inventario';
+type Vista = 'lista' | 'producto' | 'negocio' | 'categorias' | 'resenas' | 'inventario' | 'cuenta';
 type Filtro = 'todos' | 'visibles' | 'ocultos' | 'stock-bajo' | 'sin-fotos';
 type EstadoStock = 'agotado' | 'bajo' | 'ok';
 
@@ -174,6 +174,10 @@ export class Admin {
   constructor() {
     this.cargar().then(() => this.abrirDesdeEnlace());
     this.contarNuevasResenas();
+        // Si la contraseña es temporal, lleva directo a "Mi cuenta"
+    effect(() => {
+      if (this.debeCambiarClave()) untracked(() => this.vista.set('cuenta'));
+    });
   }
 
     categoriaFiltro = signal(0);
@@ -209,8 +213,7 @@ export class Admin {
     this.seleccion.set([]);
   }
 
-  async masivo(cambio: { categoria_id?: number; activo?: boolean; nuevo?: boolean; destacado?: boolean }, ok: string) {
-    const ids = this.seleccion();
+async masivo(cambio: { categoria_id?: number; genero?: string; activo?: boolean; nuevo?: boolean; destacado?: boolean }, ok: string) {    const ids = this.seleccion();
     if (!ids.length) return;
     await this.ejecutar(async () => {
       await this.api.actualizarVarios(ids, cambio);
@@ -224,6 +227,11 @@ export class Admin {
     if (!id) return;
     const nombre = this.categorias().find((c) => c.id === id)?.nombre ?? '';
     await this.masivo({ categoria_id: id }, `Productos movidos a "${nombre}".`);
+  }
+    async moverSeleccionGenero(valor: string) {
+    if (!valor) return;
+    const nombre = this.generos().find((g) => g.valor === valor)?.etiqueta ?? '';
+    await this.masivo({ genero: valor }, `Productos movidos a "${nombre}".`);
   }
 
   async etiquetaSeleccion(valor: string) {
@@ -300,6 +308,30 @@ export class Admin {
     }
   }
     generos = this.gen.lista;
+      debeCambiarClave = this.auth.debeCambiarClave;
+  formClave = this.fb.nonNullable.group({ actual: [''], nueva: [''], repetir: [''] });
+  guardandoClave = signal(false);
+  errorClave = signal('');
+  okClave = signal('');
+
+  async guardarClave() {
+    const { actual, nueva, repetir } = this.formClave.getRawValue();
+    this.errorClave.set('');
+    this.okClave.set('');
+    if (!actual) return void this.errorClave.set('Escribe tu contraseña actual.');
+    if (nueva.length < 8) return void this.errorClave.set('La nueva contraseña debe tener al menos 8 caracteres.');
+    if (nueva !== repetir) return void this.errorClave.set('Las contraseñas nuevas no coinciden.');
+    if (nueva === actual) return void this.errorClave.set('La nueva contraseña debe ser distinta de la actual.');
+    this.guardandoClave.set(true);
+    const m = await this.auth.cambiarMiClave(actual, nueva);
+    this.guardandoClave.set(false);
+    if (m) {
+      this.errorClave.set(m);
+      return;
+    }
+    this.formClave.reset({ actual: '', nueva: '', repetir: '' });
+    this.okClave.set('Contraseña actualizada correctamente.');
+  }
   formGenero = this.fb.nonNullable.group({ nombre: [''] });
   formEditGenero = this.fb.nonNullable.group({ nombre: [''] });
   editandoGenero = signal<string | null>(null);
@@ -310,7 +342,9 @@ export class Admin {
       total: this.productos().filter((p) => (p.genero ?? 'unisex') === g.valor).length,
     })),
   );
-
+  nombreGenero(valor: string | null | undefined): string {
+    return this.generos().find((g) => g.valor === (valor ?? 'unisex'))?.etiqueta ?? '';
+  }
   async agregarGenero() {
     const nombre = this.formGenero.getRawValue().nombre.trim();
     const valor = crearSlug(nombre);
@@ -412,6 +446,10 @@ export class Admin {
   }
 
     async irA(vista: Vista) {
+          if (this.debeCambiarClave() && vista !== 'cuenta') {
+      await this.dialogos.avisar('Cambia tu contraseña', 'Antes de usar el panel debes cambiar la contraseña temporal.', []);
+      return;
+    }
     if (!(await this.confirmarSalida())) return;
     if (vista === 'negocio') {
       this.formNegocio.reset(this.negocio.datos());

@@ -38,8 +38,9 @@
     @for (p of productos(); track p.id) {
       <a [routerLink]="['/producto', p.id]" class="tarjeta">
         <div class="foto">
-          @if (p.imagen) {
-         <img [src]="p.imagen" [alt]="p.nombre" loading="lazy" decoding="async" />          }
+           @if (p.imagen) {
+            <img [src]="p.imagen" [alt]="p.nombre" loading="lazy" decoding="async" />
+          }
           <div class="etiquetas">
             @if (p.nuevo) {
               <span class="etiqueta etiqueta-nuevo">Nuevo</span>
@@ -53,13 +54,12 @@
         </div>
         <h2>{{ p.nombre }}</h2>
 
-        @if (res.resumen(p.id); as r) {
-          <p class="valoracion">
-            <span class="num">{{ r.promedio }}</span>
-            <span class="estrellas" [style.--p]="(r.promedio / 5 * 100) + '%'" aria-hidden="true">★★★★★</span>
-            <small>({{ r.total }})</small>
-          </p>
-        }
+        @let r = res.resumen(p.id);
+        <p class="valoracion" [class.vacia]="!r">
+          <span class="num">{{ r ? r.promedio : 0 }}</span>
+          <span class="estrellas" [style.--p]="((r ? r.promedio : 0) / 5 * 100) + '%'" aria-hidden="true">★★★★★</span>
+          <small>({{ r ? r.total : 0 }})</small>
+        </p>
 
         @if (p.descripcion) {
           <p class="desc">{{ p.descripcion }}</p>
@@ -74,6 +74,10 @@
         } @else {
           <p class="precios"><span class="precio-normal">${{ p.precio }}</span></p>
         }
+                <button type="button" class="btn-carro" aria-label="Agregar al carrito"
+          (click)="$event.preventDefault(); $event.stopPropagation(); agregarRapido(p)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" /><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 7H6" /><path d="M13 8v5M10.5 10.5h5" /></svg>
+        </button>
       </a>
     } @empty {
       @if (categoriaActiva() === 'favoritos') {
@@ -82,5 +86,43 @@
         <p>No hay productos que coincidan con tu búsqueda.</p>
       }
     }
+  </div>
+}
+
+@if (elegir(); as p) {
+  <div class="velo" (click)="cerrarElegir()"></div>
+  <div class="cuadro" role="dialog" aria-modal="true" aria-label="Elegir talla y color">
+    <button type="button" class="x" aria-label="Cerrar" (click)="cerrarElegir()">×</button>
+    <div class="cabecera">
+      @if (p.imagen) { <img [src]="p.imagen" [alt]="p.nombre" /> }
+      <div>
+        <strong>{{ p.nombre }}</strong>
+        <span class="precio-cuadro">${{ p.precioOferta ?? p.precio }}</span>
+      </div>
+    </div>
+
+    <p class="etq">Talla</p>
+    <div class="opciones">
+      @for (t of tallasDe(); track t) {
+        <button type="button" class="op" [class.sel]="qTalla() === t" [disabled]="tallaAgotada(t)" (click)="elegirTalla(t)">{{ t }}</button>
+      }
+    </div>
+
+    <p class="etq">Color</p>
+    <div class="opciones">
+      @for (c of coloresDe(); track c) {
+        <button type="button" class="op" [class.sel]="qColor() === c" [disabled]="colorAgotado(c)" (click)="elegirColor(c)">{{ c }}</button>
+      }
+    </div>
+
+    @if (errorElegir()) { <p class="error-cuadro">{{ errorElegir() }}</p> }
+    <button type="button" class="confirmar" (click)="confirmar()">Agregar al carrito</button>
+  </div>
+}
+
+@if (aviso(); as a) {
+  <div class="toast" [class.error]="a.tono === 'error'" role="status">
+    {{ a.texto }}
+    @if (a.tono === 'ok') { <a routerLink="/carrito">Ver carrito</a> }
   </div>
 }

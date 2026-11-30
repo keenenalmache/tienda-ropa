@@ -7,6 +7,7 @@ export interface ItemCarrito {
   color: string;
   cantidad: number;
   precio: number; // precio unitario al momento de agregar
+    precioAntes?: number; // precio sin oferta, si lo tiene
   foto: string;
   stock: number; // stock conocido de esa talla y color
 }
@@ -78,12 +79,18 @@ export class Carrito {
     this.items.set([]);
   }
     // Actualiza stock y precio con los datos reales; si ya no existe, queda sin stock
-  sincronizar(datos: (i: ItemCarrito) => { stock: number; precio: number } | null) {
+    sincronizar(datos: (i: ItemCarrito) => { stock: number; precio: number; antes?: number } | null) {
     this.items.update((l) =>
       l.map((i) => {
         const d = datos(i);
         if (!d) return { ...i, stock: 0 };
-        return { ...i, stock: d.stock, precio: d.precio, cantidad: Math.min(i.cantidad, Math.max(d.stock, 1)) };
+        return {
+          ...i,
+          stock: d.stock,
+          precio: d.precio,
+          precioAntes: d.antes,
+          cantidad: Math.min(i.cantidad, Math.max(d.stock, 1)),
+        };
       }),
     );
   }

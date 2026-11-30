@@ -95,8 +95,7 @@
           <p class="etq">Descripción</p>
           <p class="descripcion">{{ infoFoto().descripcion || 'Sin descripción por ahora.' }}</p>
         </div>
-
-        <div class="bloque">
+                <div class="bloque" id="bloque-talla" [class.falta]="intento() && tallaElegida() === null" [class.sacude]="sacudir() && tallaElegida() === null">
           <p class="etq">Talla</p>
           <div class="opciones">
             @for (t of tallas(); track t) {
@@ -110,7 +109,7 @@
           </div>
         </div>
 
-        <div class="bloque">
+          <div class="bloque" [class.falta]="intento() && colorElegido() === null" [class.sacude]="sacudir() && colorElegido() === null">
           <p class="etq">Color</p>
           <div class="opciones">
             @for (c of colores(); track c) {
@@ -129,13 +128,6 @@
             [class.poco]="mensajeStock().tono === 'poco'" [class.cero]="mensajeStock().tono === 'cero'">
             {{ mensajeStock().texto }}
           </p>
-           @if (avisoCarrito(); as a) {
-          <p class="aviso-carrito" [class.error]="a.tono === 'error'" role="status">
-            {{ a.texto }}
-            @if (a.tono === 'ok') { <a routerLink="/carrito">Ver carrito</a> }
-          </p>
-        }
-
         </div>
 
         <div class="acciones">
@@ -175,8 +167,12 @@
   }
 </div>
   } @else {
-    <p class="vacio">Aún no hay reseñas. ¡Sé el primero!</p>
-  }
+    <div class="resumen-vacio">
+      <strong>0</strong>
+      <span class="estrellas" style="opacity: 0.35" aria-hidden="true">★★★★★</span>
+      <span>0 reseñas</span>
+    </div>
+    <p class="vacio">Aún no hay reseñas. ¡Sé el primero!</p>  }
 
   @if (!auth.perfil()) {
     <button type="button" class="btn-google" (click)="auth.entrarConGoogle()">
@@ -283,4 +279,10 @@
 } @else {
   <p class="estado">No encontramos este producto.</p>
   <a routerLink="/catalogo" class="volver">Volver al catálogo</a>
+}
+@if (avisoCarrito(); as a) {
+  <div class="toast-carrito" [class.error]="a.tono === 'error'" role="status">
+    {{ a.texto }}
+    @if (a.tono === 'ok') { <a routerLink="/carrito">Ver carrito</a> }
+  </div>
 }

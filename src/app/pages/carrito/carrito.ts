@@ -23,6 +23,10 @@ export class CarritoPagina {
 
   disponibles = computed(() => this.carrito.items().filter((i) => i.stock > 0));
   total = computed(() => this.disponibles().reduce((s, i) => s + i.cantidad * i.precio, 0));
+    articulos = computed(() => this.disponibles().reduce((s, i) => s + i.cantidad, 0));
+  ahorro = computed(() =>
+    this.disponibles().reduce((s, i) => s + (i.precioAntes ? i.cantidad * (i.precioAntes - i.precio) : 0), 0),
+  );
 
   constructor() {
     this.revisar();
@@ -36,7 +40,11 @@ export class CarritoPagina {
         const p = lista.find((x) => x.id === i.productoId);
         const v = p?.variantes.find((x) => x.talla === i.talla && x.color === i.color);
         if (!p || !v) return null;
-        return { stock: v.stock, precio: p.precioOferta ?? p.precio };
+        return {
+          stock: v.stock,
+          precio: p.precioOferta ?? p.precio,
+          antes: p.precioOferta !== null ? p.precio : undefined,
+        };
       });
     } catch {
       /* si falla, se muestran los datos guardados */

@@ -16,9 +16,11 @@ export class Auth {
 
   perfil = signal<Perfil | null>(null);
   esAdminSesion = signal(false);
+    debeCambiarClave = signal(false);
 
   private aplicar(u: User | null) {
     this.usuario.set(u?.email ?? null);
+    this.debeCambiarClave.set(u?.user_metadata?.['cambiar_clave'] === true);
     this.perfil.set(
       u
         ? {
@@ -73,9 +75,19 @@ export class Auth {
     return error ? error.message : null;
   }
 
-  async cambiarClave(clave: string): Promise<string | null> {
-    const { error } = await supabase.auth.updateUser({ password: clave });
+   async cambiarClave(clave: string): Promise<string | null> {
+    const { error } = await supabase.auth.updateUser({ password: clave, data: { cambiar_clave: false } });
+    if (!error) this.debeCambiarClave.set(false);
     return error ? error.message : null;
+  }
+
+  // Desde el panel: primero comprueba la contraseña actual
+  async cambiarMiClave(actual: string, nueva: string): Promise<string | null> {
+    const correo = this.perfil()?.correo;
+    if (!correo) return 'No hay una sesión activa.';
+    const { error } = await supabase.auth.signInWithPassword({ email: correo, password: actual });
+    if (error) return 'La contraseña actual no es correcta.';
+    return this.cambiarClave(nueva);
   }
     // ¿La cuenta actual es administradora? (lo decide la base de datos)
   async esAdmin(): Promise<boolean> {

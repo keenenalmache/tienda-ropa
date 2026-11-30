@@ -45,9 +45,9 @@
   >
     Datos del negocio
   </button>
-
-  @if (vista() !== 'producto') {
-    <button type="button" class="primario nuevo" (click)="nuevo()">
+  <button type="button" [class.activa]="vista() === 'cuenta'" (click)="irA('cuenta')">Mi cuenta</button>
+  @if (vista() !== 'producto' && vista() !== 'cuenta') {
+        <button type="button" class="primario nuevo" (click)="nuevo()">
       + Nuevo producto
     </button>
   }
@@ -180,8 +180,10 @@
                     }
                     <div class="prod-datos">
                       <button type="button" class="enlace-nombre" (click)="editar(p)">{{ p.nombre }}</button>
-                      @if (generos().length > 1) { · {{ p.genero }} }                    </div>
-                  </div>
+                      @if (generos().length > 1) {
+                        <small class="prod-genero">{{ nombreGenero(p.genero) }}</small>
+                      }
+                    </div>                  </div>
                 </td>
 
                 <td data-label="Precio">
@@ -251,6 +253,15 @@
               <option [value]="c.id">{{ c.nombre }}</option>
             }
           </select>
+
+                    @if (generos().length > 1) {
+            <select aria-label="Mover a género" (change)="moverSeleccionGenero($any($event.target).value); $any($event.target).value = ''">
+              <option value="">Mover a género…</option>
+              @for (g of generos(); track g.valor) {
+                <option [value]="g.valor">{{ g.etiqueta }}</option>
+              }
+            </select>
+          }
 
           <select aria-label="Cambiar etiqueta" (change)="etiquetaSeleccion($any($event.target).value); $any($event.target).value = ''">
             <option value="">Etiqueta…</option>
@@ -823,6 +834,36 @@
             Volver a productos
           </button>
         </div>
+      </form>
+    </section>
+  }
+    @case ('cuenta') {
+    <section class="panel caja-cuenta">
+      <h2>Mi cuenta</h2>
+      <p class="nota">Sesión iniciada como <strong>{{ correo() }}</strong></p>
+
+      @if (debeCambiarClave()) {
+        <p class="aviso error">Por seguridad, cambia la contraseña temporal antes de usar el panel.</p>
+      }
+
+      <form [formGroup]="formClave" (ngSubmit)="guardarClave()" class="form-clave">
+        <label>
+          Contraseña actual
+          <input type="password" formControlName="actual" autocomplete="current-password" />
+        </label>
+        <label>
+          Contraseña nueva (mínimo 8 caracteres)
+          <input type="password" formControlName="nueva" autocomplete="new-password" />
+        </label>
+        <label>
+          Repetir contraseña nueva
+          <input type="password" formControlName="repetir" autocomplete="new-password" />
+        </label>
+
+        @if (errorClave()) { <p class="aviso error">{{ errorClave() }}</p> }
+        @if (okClave()) { <p class="aviso ok">{{ okClave() }}</p> }
+
+        <button type="submit" class="primario" [disabled]="guardandoClave()">Cambiar contraseña</button>
       </form>
     </section>
   }
