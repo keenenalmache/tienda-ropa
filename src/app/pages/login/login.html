@@ -7,13 +7,14 @@
       <input type="email" formControlName="correo" autocomplete="username" />
     </label>
 
-    <label>
+        <label>
       Contraseña
       <input type="password" formControlName="clave" autocomplete="current-password" />
     </label>
 
+    <app-turnstile (token)="captcha.set($event)" />
+
     @if (bloqueado()) {
-          <app-turnstile (token)="captcha.set($event)" />
       <div class="bloqueo" role="alert">
         <strong>Acceso bloqueado temporalmente</strong>
         <span>Demasiados intentos fallidos. Vuelve a intentar en</span>
