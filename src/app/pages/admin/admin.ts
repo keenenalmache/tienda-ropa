@@ -99,6 +99,7 @@ export class Admin {
     return this.productos().filter((p) => {
       if (texto && !p.nombre.toLowerCase().includes(texto)) return false;
       if (this.generoFiltro() && (p.genero ?? 'unisex') !== this.generoFiltro()) return false;
+      if (this.categoriaFiltro() && p.categoria_id !== this.categoriaFiltro()) return false;
       switch (f) {
         case 'visibles':
           return p.activo;

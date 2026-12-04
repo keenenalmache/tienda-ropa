@@ -180,10 +180,14 @@
                     }
                     <div class="prod-datos">
                       <button type="button" class="enlace-nombre" (click)="editar(p)">{{ p.nombre }}</button>
-                      @if (generos().length > 1) {
-                        <small class="prod-genero">{{ nombreGenero(p.genero) }}</small>
-                      }
-                    </div>                  </div>
+                      <div class="prod-meta">
+                        <span class="chip-cat">{{ p.categorias?.nombre ?? 'Sin categoría' }}</span>
+                        @if (generos().length > 1) {
+                          <small class="prod-genero">{{ nombreGenero(p.genero) }}</small>
+                        }
+                      </div>
+                    </div>
+                  </div>
                 </td>
 
                 <td data-label="Precio">

@@ -569,3 +569,26 @@ select option { background: #1d1d1d; color: #fff; }
   font-size: 0.78rem;
   opacity: 0.7;
 }
+
+.prod-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin-top: 0.2rem;
+}
+.prod-meta .prod-genero { margin: 0; }
+.chip-cat {
+  padding: 0.1rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #5eead4;
+  background: rgba(20, 163, 163, 0.16);
+  border: 1px solid rgba(20, 163, 163, 0.55);
+  border-radius: 999px;
+}
+:root[data-tema='claro'] .chip-cat {
+  color: #0b6b6b;
+  background: rgba(20, 163, 163, 0.12);
+}
