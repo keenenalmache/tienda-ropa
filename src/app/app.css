@@ -534,3 +534,138 @@ nav .cuenta button.avatar:hover:not(:disabled) {
   box-shadow: 0 0 10px rgba(240, 138, 60, 0.55);
   transform: scale(1.06);
 }
+
+/* ---------- Menú del celular (3 rayitas) ---------- */
+.hamburguesa,
+.pista-menu { display: none; }
+
+/* En PC el contenedor no existe visualmente: todo queda como antes */
+.menu-movil { display: contents; }
+nav .nav-carrito { order: 1; }
+.menu-movil > .cuenta,
+.menu-movil > .ingresar { order: 2; }
+nav .tema-caja { order: 3; }
+
+@media (max-width: 800px) {
+  nav { position: relative; z-index: 60; flex-wrap: nowrap; align-items: center; gap: 0.5rem 0.7rem; }
+  nav a.marca { margin-right: auto; }
+  nav .nav-carrito { order: 0; }
+  nav .tema-caja { order: 1; }
+
+  /* Interruptor día/noche un poco más pequeño */
+  nav .tema-caja button.tema { width: 3.1rem; height: 1.7rem; }
+  nav .tema .perilla { width: calc(1.7rem - 7px); height: calc(1.7rem - 7px); }
+  nav .tema[aria-checked='true'] .perilla { transform: translateX(1.4rem); }
+  nav .tema svg { width: 0.8rem; height: 0.8rem; }
+  nav .tema .ic-sol { left: 0.4rem; }
+  nav .tema .ic-luna { right: 0.4rem; }
+
+  nav button.hamburguesa {
+    order: 2;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    width: 2.4rem;
+    height: 2.4rem;
+    padding: 0;
+    color: #fff;
+    background: transparent;
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    border-radius: 8px;
+    box-shadow: none;
+  }
+  nav .hamburguesa span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 2px;
+    transition: transform 220ms ease, opacity 180ms ease;
+  }
+  nav .hamburguesa.abierta span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  nav .hamburguesa.abierta span:nth-child(2) { opacity: 0; }
+  nav .hamburguesa.abierta span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* Globito que señala las 3 rayitas */
+  nav .pista-menu {
+    display: block;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: clamp(1rem, 5vw, 1.5rem);
+    z-index: 66;
+    max-width: 210px;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #2b1200;
+    background: #ffa94d;
+    border: 1px solid #b84300;
+    border-radius: 10px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    animation: pista-entra 320ms ease-out, pista-rebote 1.6s ease-in-out 320ms 3;
+    pointer-events: none;
+  }
+  nav .pista-menu::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    right: 0.9rem;
+    width: 12px;
+    height: 12px;
+    background: #ffa94d;
+    border-left: 1px solid #b84300;
+    border-top: 1px solid #b84300;
+    rotate: 45deg;
+  }
+  @keyframes pista-entra {
+    from { opacity: 0; transform: translateY(-6px) scale(0.95); }
+  }
+  @keyframes pista-rebote {
+    50% { transform: translateY(-4px); }
+  }
+
+  /* Panel desplegable */
+  nav .menu-movil {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 65;
+    padding: 0.4rem clamp(1rem, 5vw, 1.5rem) 1rem;
+    background: var(--tinta);
+    border-top: 1px solid rgba(240, 138, 60, 0.3);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+  }
+  nav .menu-movil.abierto { display: grid; gap: 0.2rem; }
+  nav .menu-movil > * { order: 0; }
+
+  nav .menu-movil a.enlace-contacto {
+    display: block;
+    padding: 0.9rem 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  nav .menu-movil .ingresar {
+    justify-content: center;
+    width: 100%;
+    margin: 0.8rem 0 0.2rem;
+    padding: 0.7rem;
+  }
+  nav .menu-movil .ingresar .txt { display: inline; }
+  nav .menu-movil .cuenta { padding: 0.8rem 0 0.2rem; }
+  nav .menu-movil .menu-cuenta {
+    position: static;
+    margin-top: 0.7rem;
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  nav .hamburguesa span { transition: none; }
+  nav .pista-menu { animation: none; }
+}

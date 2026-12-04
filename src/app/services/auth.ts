@@ -52,10 +52,11 @@ export class Auth {
     await supabase.auth.signOut();
     await this.entrarConGoogle();
   }
-  async entrar(correo: string, clave: string): Promise<string | null> {
+  async entrar(correo: string, clave: string, captchaToken?: string): Promise<string | null> {
     const { error } = await supabase.auth.signInWithPassword({
       email: correo,
       password: clave,
+      options: { captchaToken },
     });
     return error ? error.message : null;
   }
@@ -68,9 +69,10 @@ export class Auth {
     const { data } = await supabase.auth.getSession();
     return !!data.session;
   }
-    async enviarRecuperacion(correo: string): Promise<string | null> {
+  async enviarRecuperacion(correo: string, captchaToken?: string): Promise<string | null> {
     const { error } = await supabase.auth.resetPasswordForEmail(correo, {
       redirectTo: `${location.origin}/restablecer`,
+      captchaToken,
     });
     return error ? error.message : null;
   }
@@ -82,10 +84,14 @@ export class Auth {
   }
 
   // Desde el panel: primero comprueba la contraseña actual
-  async cambiarMiClave(actual: string, nueva: string): Promise<string | null> {
+  async cambiarMiClave(actual: string, nueva: string, captchaToken?: string): Promise<string | null> {
     const correo = this.perfil()?.correo;
     if (!correo) return 'No hay una sesión activa.';
-    const { error } = await supabase.auth.signInWithPassword({ email: correo, password: actual });
+    const { error } = await supabase.auth.signInWithPassword({
+      email: correo,
+      password: actual,
+      options: { captchaToken },
+    });
     if (error) return 'La contraseña actual no es correcta.';
     return this.cambiarClave(nueva);
   }

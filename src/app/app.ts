@@ -35,7 +35,18 @@ export class App {
   esAdmin = this.auth.esAdminSesion;
   carrito = inject(Carrito);
   menuCuenta = signal(false);
+  menuMovil = signal(false);
 
+
+    pistaMenu = signal(false);
+  private pistaVeces = 0;
+
+    alternarMenuMovil() {
+    this.menuMovil.update((v) => !v);
+    this.pistaMenu.set(false);
+    try { localStorage.setItem('menu-visto', String(Date.now())); } catch {}
+  }
+  
   ingresar() {
     this.auth.entrarConGoogle();
   }
@@ -80,7 +91,6 @@ export class App {
       localStorage.setItem('aviso-tema', '1');
     } catch {}
   }
-
   constructor() {
     effect(() => this.titulo.setTitle(this.nombre()));
     effect(() => {
@@ -91,6 +101,36 @@ export class App {
       } catch {}
     });
     if (this.avisoTema()) setTimeout(() => this.cerrarAviso(), 9000);
+
+    // Cierra el menú del celular al cambiar de página
+    effect(() => {
+      this.url();
+      this.menuMovil.set(false);
+    });
+
+    // Sugerencia: en celular, señala las 3 rayitas
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 800px)').matches) {
+      const DIAS_SIN_PISTA = 3; // días que espera antes de volver a sugerir el menú
+      const yaVisto = () => {
+        try {
+          const t = Number(localStorage.getItem('menu-visto'));
+          return t > 0 && Date.now() - t < DIAS_SIN_PISTA * 86_400_000;
+        } catch {
+          return false;
+        }
+      };
+      const mostrar = () => {
+        if (yaVisto() || this.menuMovil() || this.pistaVeces >= 4) return;
+        this.pistaVeces++;
+        this.pistaMenu.set(true);
+        setTimeout(() => this.pistaMenu.set(false), 5000);
+      };
+      setTimeout(mostrar, 8000);
+      const id = setInterval(() => {
+        mostrar();
+        if (this.pistaVeces >= 4) clearInterval(id);
+      }, 45000);
+    }
   }
 
   alternarTema() {

@@ -22,3 +22,25 @@ input {
   margin: 0;
   color: var(--brasa);
 }
+
+.bloqueo {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.8rem 1rem;
+  text-align: center;
+  color: #fff;
+  background: #b4281c;
+  border: 1px solid #7f1d14;
+  border-radius: 10px;
+}
+.bloqueo .cuenta-atras {
+  font-size: 1.8rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+}
+.aviso-intentos {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #d99200;
+}

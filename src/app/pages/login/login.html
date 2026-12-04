@@ -12,12 +12,24 @@
       <input type="password" formControlName="clave" autocomplete="current-password" />
     </label>
 
-    @if (error()) {
-      <p class="error">{{ error() }}</p>
+    @if (bloqueado()) {
+          <app-turnstile (token)="captcha.set($event)" />
+      <div class="bloqueo" role="alert">
+        <strong>Acceso bloqueado temporalmente</strong>
+        <span>Demasiados intentos fallidos. Vuelve a intentar en</span>
+        <b class="cuenta-atras">{{ tiempo() }}</b>
+      </div>
+    } @else {
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+      @if (intentosRestantes() <= 2 && intentosRestantes() < 5) {
+        <p class="aviso-intentos">Te quedan {{ intentosRestantes() }} intento{{ intentosRestantes() === 1 ? '' : 's' }} antes del bloqueo.</p>
+      }
     }
 
-    <button type="submit" class="primario" [disabled]="enviando()">
-      {{ enviando() ? 'Entrando...' : 'Entrar' }}
+    <button type="submit" class="primario" [disabled]="enviando() || bloqueado()">
+      {{ bloqueado() ? 'Bloqueado' : enviando() ? 'Entrando...' : 'Entrar' }}
     </button>
     <a routerLink="/recuperar">¿Olvidaste tu contraseña?</a>
   </form>
